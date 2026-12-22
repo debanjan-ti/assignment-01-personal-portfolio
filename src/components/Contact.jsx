@@ -34,23 +34,34 @@ function Contact() {
     message: '',
   });
   const [mailtoHref, setMailtoHref] = useState('');
+  const [formError, setFormError] = useState('');
 
   const handleChange = (event) => {
     const { name, value } = event.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (mailtoHref) {
-      setMailtoHref('');
-    }
+    if (mailtoHref) setMailtoHref('');
+    if (formError) setFormError('');
   };
 
   const handleSubmit = (event) => {
     event.preventDefault();
-    const subject = encodeURIComponent(
-      `Portfolio Inquiry from ${formData.name.trim()}`
-    );
+    const cleanName = formData.name.trim();
+    const cleanEmail = formData.email.trim();
+    const cleanMessage = formData.message.trim();
+
+    if (!cleanName || !cleanEmail || !cleanMessage) {
+      setFormError('Please fill in your name, email address, and message.');
+      return;
+    }
+
+    const subject = encodeURIComponent(`Portfolio Inquiry from ${cleanName}`);
     const body = encodeURIComponent(
-      `Name: ${formData.name.trim()}\nEmail: ${formData.email.trim()}\n\n${formData.message.trim()}`
+      `Name: ${cleanName}\r\nEmail: ${cleanEmail}\r\n\r\n${cleanMessage.replace(
+        /\r?\n/g,
+        '\r\n'
+      )}`
     );
+    setFormError('');
     setMailtoHref(`mailto:ddebanjan460@gmail.com?subject=${subject}&body=${body}`);
   };
 
@@ -95,6 +106,7 @@ function Contact() {
                 id="contact-name"
                 name="name"
                 type="text"
+                autoComplete="name"
                 required
                 placeholder="Enter your name"
                 value={formData.name}
@@ -108,6 +120,7 @@ function Contact() {
                 id="contact-email"
                 name="email"
                 type="email"
+                autoComplete="email"
                 required
                 placeholder="you@example.com"
                 value={formData.email}
@@ -132,15 +145,20 @@ function Contact() {
               Prepare Email
             </button>
 
-            {mailtoHref && (
-              <p className="form-note" role="status">
-                Draft ready &mdash;{' '}
-                <a href={mailtoHref} className="contact-link">
-                  open in your email app
-                </a>{' '}
-                to send it to Debanjan.
-              </p>
-            )}
+            <div role="status" aria-live="polite">
+              {formError && (
+                <p className="form-note form-error">{formError}</p>
+              )}
+              {mailtoHref && (
+                <p className="form-note">
+                  Draft ready &mdash;{' '}
+                  <a href={mailtoHref} className="contact-link">
+                    open in your email app
+                  </a>{' '}
+                  to send it to Debanjan.
+                </p>
+              )}
+            </div>
           </form>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 const NAV_LINKS = [
   { label: 'Home', href: '#home' },
@@ -10,13 +10,48 @@ const NAV_LINKS = [
 
 function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
+  const navRef = useRef(null);
+  const toggleRef = useRef(null);
+
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(min-width: 681px)');
+    const handleViewportChange = (event) => {
+      if (event.matches) setMenuOpen(false);
+    };
+    mediaQuery.addEventListener('change', handleViewportChange);
+    return () => mediaQuery.removeEventListener('change', handleViewportChange);
+  }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+
+    const handlePointerDown = (event) => {
+      if (navRef.current && !navRef.current.contains(event.target)) {
+        setMenuOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => {
+      document.removeEventListener('keydown', handleKeyDown);
+      document.removeEventListener('pointerdown', handlePointerDown);
+    };
+  }, [menuOpen]);
 
   const handleLinkClick = () => {
     setMenuOpen(false);
   };
 
   return (
-    <nav className="navbar" aria-label="Primary navigation">
+    <nav ref={navRef} className="navbar" aria-label="Primary navigation">
       <div className="container navbar-inner">
         <a href="#home" className="brand" onClick={handleLinkClick}>
           <span className="brand-monogram">DD</span>
@@ -24,6 +59,7 @@ function Navbar() {
         </a>
 
         <button
+          ref={toggleRef}
           type="button"
           className="nav-toggle"
           aria-expanded={menuOpen}

@@ -589,6 +589,11 @@ main {
   color: var(--text-secondary);
 }
 
+.form-error {
+  color: #9e2135;
+  font-weight: 500;
+}
+
 /* Footer */
 .footer {
   background-color: #1c2430;
@@ -673,6 +678,8 @@ main {
     flex-direction: column;
     align-items: flex-start;
     gap: 0;
+    max-height: calc(100vh - 69px);
+    overflow-y: auto;
     background-color: var(--bg-surface);
     border-bottom: 1px solid var(--border);
     padding: 0.5rem 1.5rem 1rem;
@@ -694,8 +701,8 @@ main {
     border-bottom: 1px solid var(--bg-alt);
   }
 
-  .nav-links li:last-child .nav-link {
-    border-bottom: none;
+  .nav-links li:last-child .nav-link:not(:hover):not(:focus-visible) {
+    border-bottom-color: transparent;
   }
 
   .skills-grid {
@@ -706,5 +713,17 @@ main {
     flex-direction: column;
     align-items: flex-start;
     gap: 0.4rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
   }
 }
